@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3ed">
+  <title>Return Radar</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ed;
+      --surface: #fffdf8;
+      --ink: #132532;
+      --navy: #152b39;
+      --dim: #52616a;
+      --edge: #d9dcd4;
+      --coral: #ff9987;
+      --rust: #872b1c;
+      --peach: #ffe8e1;
+      --mint: #dcebe5;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --display: Georgia, "Times New Roman", serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { min-width: 0; background: var(--paper); scrollbar-gutter: auto; }
+    body { margin: 0; color: var(--ink); font: 15px/1.45 var(--sans); }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, dialog:focus-visible {
+      outline: 3px solid #bc472e;
+      outline-offset: 3px;
+    }
+    [hidden] { display: none !important; }
+    .app { max-width: 600px; padding: 0 18px 32px; margin: auto; }
+    .masthead {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 20px 0 17px; border-bottom: 1px solid var(--edge);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .mark {
+      width: 40px; height: 40px; flex: 0 0 auto; border-radius: 12px; background: var(--ink);
+      position: relative; display: grid; place-items: center; color: var(--coral);
+    }
+    .mark::before {
+      content: ""; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor;
+      box-shadow: inset 0 0 0 4px var(--ink), inset 0 0 0 5px currentColor;
+    }
+    .mark::after {
+      content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+      background: currentColor; top: 10px; right: 9px;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font: bold clamp(21px, 6vw, 29px)/1 var(--display); letter-spacing: -.055em; }
+    .eyebrow {
+      font: 750 10px/1.3 var(--sans); letter-spacing: .125em; text-transform: uppercase;
+    }
+    .brand .eyebrow { color: var(--dim); margin-top: 5px; }
+    .add, .primary, .secondary {
+      min-height: 44px; border: 1px solid transparent; border-radius: 9px; font-weight: 750;
+    }
+    .add {
+      display: inline-flex; align-items: center; gap: 7px; padding: 0 13px;
+      background: var(--coral); color: var(--ink); white-space: nowrap;
+    }
+    .plus { font-size: 19px; line-height: 1; font-weight: 500; }
+    .feedback {
+      margin-top: 12px; padding: 9px 12px; background: var(--mint); border-radius: 8px;
+      font-size: 13px; font-weight: 650;
+    }
+    .feedback:empty { display: none; }
+    .warning {
+      margin-top: 12px; padding: 9px 12px; background: var(--peach); color: var(--rust);
+      border-radius: 8px; font-size: 13px;
+    }
+    .hero {
+      margin: 16px 0 23px; border-radius: 19px; background: var(--navy); color: var(--surface);
+      padding: 20px 20px 10px; position: relative; isolation: isolate; overflow: hidden;
+    }
+    .hero::before {
+      content: ""; position: absolute; inset: 0; z-index: -2; opacity: .53;
+      background-image: linear-gradient(#a4c5cf1b 1px, transparent 1px),
+                        linear-gradient(90deg, #a4c5cf1b 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(90deg, transparent 12%, black 96%);
+    }
+    .radar {
+      position: absolute; z-index: -1; width: 163px; height: 163px;
+      right: 16px; top: 14px; border-radius: 50%;
+      background:
+        radial-gradient(circle at 68% 30%, var(--coral) 0 3px, #ff99873b 4px 8px, transparent 9px),
+        repeating-radial-gradient(circle, transparent 0 19px, #abc8d057 20px 21px),
+        conic-gradient(from 6deg, #a8d3d800, #a8d3d84a 54deg, #a8d3d800 55deg);
+      border: 1px solid #bad4d65c;
+      opacity: .8;
+    }
+    .radar::after {
+      position: absolute; content: ""; width: 7px; height: 7px; background: var(--coral);
+      border-radius: 50%; top: calc(50% - 3.5px); left: calc(50% - 3.5px);
+    }
+    .hero-content { position: relative; padding-right: min(102px, 22vw); }
+    .hero .eyebrow { color: #cad8d9; display: flex; gap: 7px; align-items: center; }
+    .hero .eyebrow::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); flex: 0 0 auto;
+    }
+    .count { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 9px; margin: 10px 0 6px; }
+    .count strong {
+      color: var(--coral); font: 760 clamp(51px, 15vw, 78px)/.99 var(--sans);
+      letter-spacing: -.088em; font-variant-numeric: tabular-nums;
+    }
+    .count span { font-size: 13px; font-weight: 720; }
+    .hero-item {
+      font: 700 24px/1.08 var(--display); letter-spacing: -.027em;
+      margin-top: 6px; overflow-wrap: anywhere;
+    }
+    .hero-date { color: #c6d3d6; font-size: 12px; margin-top: 5px; }
+    .hero-action {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 13px; width: 100%; min-height: 45px; border: 0; border-top: 1px solid #c8dfe247;
+      background: transparent; padding: 0; color: var(--surface); text-align: left; font-size: 13px;
+      font-weight: 750;
+    }
+    .hero-action:focus-visible { outline-color: var(--coral); }
+    .arrow { font-size: 19px; color: var(--coral); line-height: 1; }
+    .empty-hero { margin: 9px 0 17px; color: #d6e1e1; font-size: 13px; }
+    .queue-head {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 9px; margin-bottom: 10px;
+    }
+    .queue-head h2 { font: bold 27px/1.15 var(--display); letter-spacing: -.045em; }
+    .queue-head .eyebrow { color: var(--dim); text-align: right; }
+    ul { padding: 0; margin: 0; list-style: none; }
+    .queue { display: grid; gap: 8px; }
+    .entry { position: relative; min-width: 0; }
+    .entry-button {
+      position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 8px 11px; width: 100%; padding: 13px 14px; background: var(--surface);
+      border: 1px solid var(--edge); border-radius: 12px; text-align: left;
+      min-height: 74px;
+    }
+    .entry-button:hover { border-color: #839391; }
+    .entry-button.soon { border-left: 3px solid #ec7c66; padding-left: 12px; }
+    .entry-button.late { border-left: 3px solid #b14d36; padding-left: 12px; }
+    .entry-name {
+      display: block; font-weight: 790; font-size: 14px; line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .entry-meta { display: block; color: var(--dim); font-size: 11px; margin-top: 4px; overflow-wrap: anywhere; }
+    .entry-right { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      white-space: nowrap; border-radius: 99px; display: inline-block; background: #e9edeb;
+      color: #32474a; padding: 5px 8px; font: 740 10px/1.3 var(--sans);
+    }
+    .badge.soon, .badge.late, .badge.today { color: var(--rust); background: var(--peach); }
+    .badge.returned { background: var(--mint); color: #274b3d; }
+    .chevron { font-size: 20px; color: var(--dim); line-height: 1; margin-top: -2px; }
+    .none { padding: 15px 13px; color: var(--dim); border: 1px dashed var(--edge); border-radius: 12px; }
+    details { margin-top: 14px; }
+    summary {
+      min-height: 45px; display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+      gap: 10px; border-top: 1px solid var(--edge); font-weight: 720; color: var(--dim); list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 17px; font-weight: 500; }
+    details[open] summary::after { content: "−"; }
+    dialog {
+      width: min(calc(100% - 32px), 438px); max-height: calc(100% - 24px); margin: auto;
+      padding: 20px; border: 1px solid #d4d7cf; border-radius: 18px; background: var(--surface);
+      color: var(--ink); box-shadow: 0 16px 75px #0e1e2873; overflow: auto;
+    }
+    dialog::backdrop { background: #10222ec2; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .dialog-head h2 { font: bold 29px/1.1 var(--display); letter-spacing: -.04em; }
+    .close {
+      flex: 0 0 auto; width: 44px; min-height: 44px; border: 1px solid var(--edge);
+      background: transparent; border-radius: 50%; font: 400 22px/1 var(--sans);
+    }
+    form { display: grid; gap: 12px; margin-top: 14px; }
+    label { display: grid; min-width: 0; gap: 5px; font-weight: 720; font-size: 13px; }
+    input {
+      width: 100%; min-width: 0; min-height: 44px; padding: 7px 8px; border: 1px solid #bac4bd;
+      background: white; border-radius: 8px; font-size: 16px;
+    }
+    .dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .error { color: var(--rust); font-size: 13px; font-weight: 650; }
+    .primary, .secondary { width: 100%; padding: 0 12px; }
+    .primary { background: var(--coral); }
+    .secondary { background: transparent; border-color: var(--edge); }
+    .reminder-kicker { color: var(--rust); margin: 3px 0 6px; }
+    .reminder-note { color: var(--dim); font-size: 14px; margin: 14px 0 16px; }
+    .notice {
+      background: var(--navy); border-radius: 15px; color: var(--surface); padding: 15px;
+      display: grid; gap: 8px;
+    }
+    .notice header { display: flex; align-items: center; gap: 8px; color: #d7e7e6; }
+    .notice .mark { width: 28px; height: 28px; background: #0e2330; border-radius: 7px; }
+    .notice .mark::before { width: 17px; height: 17px; box-shadow: inset 0 0 0 3px #0e2330, inset 0 0 0 4px currentColor; }
+    .notice .mark::after { top: 6px; right: 5px; width: 4px; height: 4px; }
+    .notice-title { color: var(--coral); font: bold 22px/1.18 var(--display); overflow-wrap: anywhere; }
+    .notice-date { color: #d7e7e6; font-size: 13px; overflow-wrap: anywhere; }
+    .reminder-done { margin-top: 16px; }
+    @media (max-width: 345px) {
+      .app { padding-inline: 12px; }
+      .hero-content { padding-right: 0; }
+      .radar { right: -28px; opacity: .42; }
+      .dates { grid-template-columns: 1fr; }
+      .entry-right { gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"></span>
+        <div>
+          <h1>Return Radar</h1>
+          <div class="eyebrow">Fictional purchases</div>
+        </div>
+      </div>
+      <button class="add" id="add" type="button"><span class="plus" aria-hidden="true">+</span> Add item</button>
+    </header>
+
+    <p class="warning" id="storage-warning" role="alert" hidden></p>
+    <p class="feedback" id="feedback" role="status"></p>
+
+    <section class="hero" aria-labelledby="hero-label">
+      <div class="radar" aria-hidden="true"></div>
+      <div class="hero-content">
+        <h2 class="eyebrow" id="hero-label">Next return deadline</h2>
+        <div id="hero-item-content">
+          <p class="count"><strong id="hero-count"></strong><span id="hero-unit"></span></p>
+          <p class="hero-item" id="hero-item"></p>
+          <p class="hero-date" id="hero-date"></p>
+        </div>
+        <p class="empty-hero" id="hero-empty" hidden>No open returns in the queue.</p>
+      </div>
+      <button class="hero-action" id="reminder" type="button">
+        Preview sample reminder <span class="arrow" aria-hidden="true">↗</span>
+      </button>
+    </section>
+
+    <section aria-labelledby="queue-title">
+      <div class="queue-head">
+        <h2 id="queue-title">Return queue</h2>
+        <p class="eyebrow" id="queue-summary"></p>
+      </div>
+      <ul class="queue" id="active-list"></ul>
+      <p class="none" id="queue-empty" hidden>Add a purchase to track its deadline.</p>
+    </section>
+    <details id="returned-section" hidden>
+      <summary id="returned-summary">Returned</summary>
+      <ul class="queue" id="returned-list"></ul>
+    </details>
+  </main>
+
+  <template id="entry-template">
+    <li class="entry">
+      <button type="button" class="entry-button">
+        <span><strong class="entry-name"></strong><span class="entry-meta"></span></span>
+        <span class="entry-right"><span class="badge"></span><span class="chevron" aria-hidden="true">›</span></span>
+      </button>
+    </li>
+  </template>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-head">
+      <h2 id="editor-title">Add purchase</h2>
+      <button class="close" type="button" data-close aria-label="Close purchase editor">×</button>
+    </div>
+    <form id="purchase-form" novalidate>
+      <label>Purchase<input id="purchase" name="purchase" maxlength="100" required autofocus></label>
+      <label>Shop (optional)<input id="shop" name="shop" maxlength="70"></label>
+      <div class="dates">
+        <label>Purchased on<input id="purchased-on" name="purchased-on" type="date" required></label>
+        <label>Return by<input id="return-by" name="return-by" type="date" required></label>
+      </div>
+      <p class="error" id="form-error" role="alert" hidden></p>
+      <button class="primary" type="submit">Save purchase</button>
+      <button class="secondary" id="return-toggle" type="button" hidden>Mark returned</button>
+    </form>
+  </dialog>
+
+  <dialog id="reminder-dialog" aria-labelledby="reminder-title">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow reminder-kicker">Sample reminder</p>
+        <h2 id="reminder-title">Deadline preview</h2>
+      </div>
+      <button class="close" type="button" data-close aria-label="Close reminder preview">×</button>
+    </div>
+    <p class="reminder-note">Preview only. This won’t schedule or send a notification.</p>
+    <article class="notice" aria-label="Example notification">
+      <header><span class="mark" aria-hidden="true"></span><span class="eyebrow">Return Radar</span></header>
+      <p class="notice-title" id="notice-title"></p>
+      <p class="notice-date" id="notice-date"></p>
+    </article>
+    <button class="primary reminder-done" type="button" data-close autofocus>Done</button>
+  </dialog>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const byId = id => document.getElementById(id);
+      const storageKey = "return-radar.v1";
+      const dayMs = 86400000;
+      const dateFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+      const editor = byId("editor");
+      const reminderDialog = byId("reminder-dialog");
+      const form = byId("purchase-form");
+      const purchaseField = byId("purchase");
+      const shopField = byId("shop");
+      const purchaseDateField = byId("purchased-on");
+      const returnDateField = byId("return-by");
+      const errorBox = byId("form-error");
+      const returnToggle = byId("return-toggle");
+      const feedback = byId("feedback");
+      let editingId = null;
+      let nextReturn = null;
+      let storageUnavailable = false;
+
+      function localDate() {
+        const now = new Date();
+        return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((value, index) =>
+          String(value).padStart(index === 0 ? 4 : 2, "0")
+        ).join("-");
+      }
+
+      function dateValue(date) {
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000")) return NaN;
+        const instant = new Date(date + "T00:00:00.000Z");
+        return Number.isFinite(instant.getTime()) && instant.toISOString().slice(0, 10) === date
+          ? instant.getTime() : NaN;
+      }
+
+      const daysUntil = (date, today = localDate()) => (dateValue(date) - dateValue(today)) / dayMs;
+      const offsetDate = days => new Date(dateValue(localDate()) + days * dayMs).toISOString().slice(0, 10);
+      const shortDate = date => dateFormatter.format(dateValue(date));
+
+      function samples() {
+        return [
+          { id: "demo-1", name: "Studio headphones", shop: "Northline Audio", purchased: offsetDate(-12), due: offsetDate(2), returned: false },
+          { id: "demo-2", name: "Canvas weekender", shop: "Fieldwork Goods", purchased: offsetDate(-8), due: offsetDate(7), returned: false },
+          { id: "demo-3", name: "Desk lamp", shop: "Form & Fixture", purchased: offsetDate(-5), due: offsetDate(14), returned: false },
+          { id: "demo-4", name: "Trail bottle", shop: "Horizon Supply", purchased: offsetDate(-19), due: offsetDate(-4), returned: true }
+        ];
+      }
+
+      function showStorageWarning() {
+        storageUnavailable = true;
+        byId("storage-warning").textContent = "Local storage is unavailable. Changes last only while this tab is open.";
+        byId("storage-warning").hidden = false;
+      }
+
+      function save(items) {
+        if (storageUnavailable) return;
+        try { localStorage.setItem(storageKey, JSON.stringify(items)); }
+        catch { showStorageWarning(); }
+      }
+
+      function read() {
+        try {
+          const stored = localStorage.getItem(storageKey);
+          if (stored === null) {
+            const demo = samples();
+            save(demo);
+            return demo;
+          }
+
+          const list = JSON.parse(stored);
+          const ids = new Set();
+          if (!Array.isArray(list) || !list.every(item => {
+            if (!item || typeof item.id !== "string" || ids.has(item.id) ||
+                typeof item.name !== "string" || !item.name.trim() || item.name.length > 100 ||
+                typeof item.shop !== "string" || item.shop.length > 70 || typeof item.returned !== "boolean" ||
+                !Number.isFinite(dateValue(item.purchased)) || !Number.isFinite(dateValue(item.due)) ||
+                item.due < item.purchased) return false;
+            ids.add(item.id);
+            return true;
+          })) throw new Error("Invalid local log");
+          return list;
+        } catch {
+          showStorageWarning();
+          return samples();
+        }
+      }
+
+      let items = read();
+
+      function urgency(days) {
+        if (days === 0) return { label: "Due today", tone: "today" };
+        const n = Math.abs(days);
+        const unit = n === 1 ? "day" : "days";
+        if (days < 0) return { label: n + " " + unit + " late", tone: "late" };
+        return { label: n + " " + unit + " left", tone: days <= 3 ? "soon" : "" };
+      }
+
+      function entry(item, today) {
+        const row = byId("entry-template").content.firstElementChild.cloneNode(true);
+        row.dataset.itemId = item.id;
+        const button = row.querySelector("button");
+        const badge = row.querySelector(".badge");
+        const status = item.returned ? { label: "Returned", tone: "returned" } : urgency(daysUntil(item.due, today));
+        row.querySelector(".entry-name").textContent = item.name;
+        row.querySelector(".entry-meta").textContent = [item.shop, "Due " + shortDate(item.due)].filter(Boolean).join(" · ");
+        badge.textContent = status.label;
+        if (status.tone) {
+          badge.classList.add(status.tone);
+          button.classList.add(status.tone);
+        }
+        button.setAttribute("aria-label", "Edit " + item.name + ", " + status.label);
+        button.addEventListener("click", () => openEditor(item));
+        return row;
+      }
+
+      function render() {
+        const today = localDate();
+        const sorted = [...items].sort((a, b) => a.due.localeCompare(b.due) || a.name.localeCompare(b.name));
+        const active = sorted.filter(item => !item.returned);
+        const returned = sorted.filter(item => item.returned);
+        nextReturn = active[0] || null;
+        byId("hero-item-content").hidden = !nextReturn;
+        byId("hero-empty").hidden = Boolean(nextReturn);
+        byId("reminder").hidden = !nextReturn;
+        if (nextReturn) {
+          const days = daysUntil(nextReturn.due, today);
+          const n = Math.abs(days);
+          const unit = n === 1 ? "day" : "days";
+          byId("hero-count").textContent = String(n).padStart(2, "0");
+          byId("hero-unit").textContent = days === 0 ? "due today" : unit + (days < 0 ? " late" : " left");
+          byId("hero-item").textContent = nextReturn.name;
+          byId("hero-date").textContent = "Return by " + shortDate(nextReturn.due);
+        }
+        byId("queue-summary").textContent = active.length ? "Soonest first" : "";
+        byId("queue-empty").hidden = active.length !== 0;
+        byId("active-list").replaceChildren(...active.map(item => entry(item, today)));
+        byId("returned-list").replaceChildren(...returned.map(item => entry(item, today)));
+        byId("returned-summary").textContent = "Returned (" + returned.length + ")";
+        byId("returned-section").hidden = !returned.length;
+      }
+
+      function openEditor(item) {
+        editingId = item?.id || null;
+        byId("editor-title").textContent = item ? "Edit purchase" : "Add purchase";
+        purchaseField.value = item?.name || "";
+        shopField.value = item?.shop || "";
+        purchaseDateField.value = item?.purchased || localDate();
+        returnDateField.value = item?.due || offsetDate(14);
+        errorBox.hidden = true;
+        returnToggle.hidden = !item;
+        returnToggle.textContent = item?.returned ? "Move back to queue" : "Mark returned";
+        editor.showModal();
+      }
+
+      function notify(message) {
+        feedback.textContent = message;
+      }
+
+      function restoreFocus(id) {
+        const row = [...document.querySelectorAll(".entry")].find(candidate => candidate.dataset.itemId === id);
+        (row?.querySelector("button") || byId("add")).focus();
+      }
+
+      function update(nextItems, message, focusId) {
+        items = nextItems;
+        save(items);
+        editor.close();
+        render();
+        notify(message);
+        restoreFocus(focusId);
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const name = purchaseField.value.trim();
+        const shop = shopField.value.trim();
+        const purchased = purchaseDateField.value;
+        const due = returnDateField.value;
+        let error = "";
+        let focus = purchaseField;
+
+        if (!name) error = "Enter a purchase name.";
+        else if (!Number.isFinite(dateValue(purchased)) || purchased > localDate()) {
+          error = "Choose a purchase date on or before today.";
+          focus = purchaseDateField;
+        } else if (!Number.isFinite(dateValue(due)) || due < purchased) {
+          error = "Choose a return date on or after the purchase date.";
+          focus = returnDateField;
+        }
+        if (error) {
+          errorBox.textContent = error;
+          errorBox.hidden = false;
+          focus.focus();
+          return;
+        }
+
+        const existing = items.find(item => item.id === editingId);
+        const id = existing?.id || (globalThis.crypto?.randomUUID?.() ?? "item-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+        const saved = { id, name, shop, purchased, due, returned: existing?.returned ?? false };
+        const next = existing ? items.map(item => item.id === id ? saved : item) : [...items, saved];
+        update(next, existing ? "Purchase updated." : "Purchase added.", id);
+      });
+
+      returnToggle.addEventListener("click", () => {
+        const existing = items.find(item => item.id === editingId);
+        if (!existing) return;
+        const updated = { ...existing, returned: !existing.returned };
+        if (updated.returned) byId("returned-section").open = true;
+        update(items.map(item => item.id === updated.id ? updated : item),
+          updated.returned ? "Marked returned." : "Moved back to the queue.", updated.id);
+      });
+
+      byId("add").addEventListener("click", () => openEditor(null));
+      byId("reminder").addEventListener("click", () => {
+        if (!nextReturn) return;
+        const status = urgency(daysUntil(nextReturn.due));
+        byId("notice-title").textContent = nextReturn.name + " · " + status.label;
+        byId("notice-date").textContent = [nextReturn.shop, "Return by " + shortDate(nextReturn.due)].filter(Boolean).join(" · ");
+        reminderDialog.showModal();
+      });
+
+      for (const close of document.querySelectorAll("[data-close]")) {
+        close.addEventListener("click", () => close.closest("dialog").close());
+      }
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+      render();
+    })();
+  </script>
+</body>
+</html>
